@@ -227,7 +227,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   foregroundColor: AppColors.secondaryTeal,
                                 ),
                                 child: const Text(
-                                  'Register as Student',
+                                  'Register Here',
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),

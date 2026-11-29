@@ -28,7 +28,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
   void _showUploadDialog(BuildContext context) {
     final titleController = TextEditingController();
     final descriptionController = TextEditingController();
-    final subjectIdController = TextEditingController();
+    final subjectController = TextEditingController();
     PlatformFile? selectedFile;
 
     showDialog(
@@ -45,6 +45,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextField(
                   controller: titleController,
@@ -64,10 +65,12 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: subjectIdController,
+                  controller: subjectController,
+                  onChanged: (_) => setDialogState(() {}),
                   decoration: const InputDecoration(
-                    labelText: 'Subject ID (UUID)',
+                    labelText: 'Subject Name or ID (e.g. Mathematics)',
                     prefixIcon: Icon(Icons.subject),
+                    helperText: 'Type subject name or ID text',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -96,6 +99,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
                     selectedFile == null
                         ? 'Select File (PDF, PPTX, DOCX, PNG, JPG)'
                         : 'Selected: ${selectedFile!.name}',
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -107,7 +111,9 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: selectedFile == null || selectedFile!.bytes == null
+              onPressed: selectedFile == null ||
+                      selectedFile!.bytes == null ||
+                      subjectController.text.trim().isEmpty
                   ? null
                   : () async {
                       final authState = ref.read(authControllerProvider);
@@ -119,7 +125,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
                           .uploadResource(
                             title: titleController.text.trim(),
                             description: descriptionController.text.trim(),
-                            subjectId: subjectIdController.text.trim(),
+                            subjectNameOrId: subjectController.text.trim(),
                             department: profile.department,
                             semester: profile.semester ?? 1,
                             fileBytes: selectedFile!.bytes!,
@@ -307,7 +313,8 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
                                   tooltip: 'Download File',
                                 ),
                               if ((userRole == 'teacher' ||
-                                      userRole == 'chairperson') &&
+                                      userRole == 'chairperson' ||
+                                      userRole == 'cr') &&
                                   isPending) ...[
                                 IconButton(
                                   icon: const Icon(

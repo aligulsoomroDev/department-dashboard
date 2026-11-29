@@ -6,6 +6,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/responsive_scaffold.dart';
 import '../../../core/widgets/ajrak_header_accent.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../announcements/presentation/announcements_controller.dart';
+import '../../resources/presentation/resources_controller.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -14,6 +16,8 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
     final profile = authState.profile;
+    final announcementsState = ref.watch(announcementsControllerProvider);
+    final resourcesState = ref.watch(resourcesControllerProvider);
 
     if (authState.isLoading && profile == null) {
       return const Scaffold(
@@ -59,10 +63,18 @@ class DashboardScreen extends ConsumerWidget {
       );
     }
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final gridCrossAxisCount = screenWidth > 900
-        ? 4
-        : (screenWidth > 600 ? 3 : 2);
+    final isStaffOrCr = profile.role == 'teacher' ||
+        profile.role == 'chairperson' ||
+        profile.role == 'cr';
+
+    final latestAnnouncements = announcementsState.announcements.take(3).toList();
+    final approvedResources = resourcesState.resources
+        .where((r) => r.status == 'approved')
+        .take(3)
+        .toList();
+    final pendingResourcesCount = resourcesState.resources
+        .where((r) => r.status == 'pending')
+        .length;
 
     return ResponsiveScaffold(
       title: 'Department Dashboard',
@@ -182,132 +194,274 @@ class DashboardScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 28),
-            const Text(
-              'Quick Services & Management',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primaryNavy,
+            const SizedBox(height: 24),
+
+            // Role-based Quick Management Actions Banner
+            if (isStaffOrCr || profile.role == 'chairperson') ...[
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryNavy.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.primaryNavy.withValues(alpha: 0.15),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.admin_panel_settings,
+                      color: AppColors.primaryNavy,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${profile.role.toUpperCase()} Portal Management',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primaryNavy,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isStaffOrCr && pendingResourcesCount > 0
+                                ? '$pendingResourcesCount resource(s) awaiting approval.'
+                                : 'Manage announcements and resource approvals.',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (profile.role == 'chairperson')
+                      ElevatedButton.icon(
+                        onPressed: () => context.go('/user-management'),
+                        icon: const Icon(Icons.people, size: 16),
+                        label: const Text('Users'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.error,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: gridCrossAxisCount,
-              childAspectRatio: screenWidth > 600 ? 1.3 : 1.15,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+              const SizedBox(height: 28),
+            ],
+
+            // Latest Announcements Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildFeatureCard(
-                  context,
-                  title: 'Announcements',
-                  subtitle: 'Latest department notices',
-                  icon: Icons.campaign,
-                  color: Colors.orange.shade800,
-                  onTap: () => context.go('/announcements'),
-                ),
-                _buildFeatureCard(
-                  context,
-                  title: 'Academic Resources',
-                  subtitle: 'PDFs, Slides & Notes',
-                  icon: Icons.folder_shared,
-                  color: AppColors.secondaryTeal,
-                  onTap: () => context.go('/resources'),
-                ),
-                _buildFeatureCard(
-                  context,
-                  title: 'Notifications',
-                  subtitle: 'Realtime updates',
-                  icon: Icons.notifications_active,
-                  color: AppColors.primaryNavy,
-                  onTap: () => context.go('/notifications'),
-                ),
-                if (profile.role == 'teacher' ||
-                    profile.role == 'chairperson' ||
-                    profile.role == 'cr')
-                  _buildFeatureCard(
-                    context,
-                    title: 'Resource Approvals',
-                    subtitle: 'Review & approve files',
-                    icon: Icons.verified_user,
-                    color: Colors.purple.shade700,
-                    onTap: () => context.go('/resources'),
+                const Text(
+                  'Latest Announcements',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryNavy,
                   ),
-                if (profile.role == 'chairperson')
-                  _buildFeatureCard(
-                    context,
-                    title: 'User Management',
-                    subtitle: 'Manage user roles & access',
-                    icon: Icons.admin_panel_settings,
-                    color: AppColors.error,
-                    onTap: () => context.go('/user-management'),
-                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/announcements'),
+                  child: const Text('View All'),
+                ),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
+            const SizedBox(height: 8),
+            announcementsState.isLoading
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : latestAnnouncements.isEmpty
+                ? const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Text(
+                        'No announcements posted yet.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: latestAnnouncements.map((announcement) {
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.cardBorder),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(16),
+                          leading: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade800.withValues(
+                                alpha: 0.1,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.campaign,
+                              color: Colors.orange.shade800,
+                            ),
+                          ),
+                          title: Text(
+                            announcement.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 4),
+                              Text(
+                                announcement.body,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Chip(
+                                label: Text(
+                                  announcement.audience.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 9,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                backgroundColor: AppColors.secondaryTeal,
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                              ),
+                            ],
+                          ),
+                          onTap: () => context.go('/announcements'),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+            const SizedBox(height: 28),
 
-  Widget _buildFeatureCard(
-    BuildContext context, {
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.cardBorder),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 12.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
+            // Recent Academic Resources Section
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Recent Approved Resources',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryNavy,
+                  ),
                 ),
-                child: Icon(icon, size: 26, color: color),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                TextButton(
+                  onPressed: () => context.go('/resources'),
+                  child: const Text('View All'),
                 ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            resourcesState.isLoading
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : approvedResources.isEmpty
+                ? const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Text(
+                        'No approved resources available yet.',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: approvedResources.map((resource) {
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.cardBorder),
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.all(16),
+                          leading: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.secondaryTeal.withValues(
+                                alpha: 0.1,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.folder_shared,
+                              color: AppColors.secondaryTeal,
+                            ),
+                          ),
+                          title: Text(
+                            resource.title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (resource.description != null &&
+                                  resource.description!.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  resource.description!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                'File: ${resource.originalFilename}',
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                          onTap: () => context.go('/resources'),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ],
         ),
       ),
     );

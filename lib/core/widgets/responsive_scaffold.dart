@@ -248,10 +248,6 @@ class ResponsiveScaffold extends ConsumerWidget {
             label: 'Announcements',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.folder), label: 'Resources'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.notifications),
-            label: 'Notifications',
-          ),
         ],
       ),
     );
@@ -305,7 +301,6 @@ class ResponsiveScaffold extends ConsumerWidget {
     final location = GoRouterState.of(context).matchedLocation;
     if (location == '/announcements') return 1;
     if (location == '/resources') return 2;
-    if (location == '/notifications') return 3;
     return 0; // Dashboard
   }
 
@@ -319,9 +314,6 @@ class ResponsiveScaffold extends ConsumerWidget {
         break;
       case 2:
         context.go('/resources');
-        break;
-      case 3:
-        context.go('/notifications');
         break;
     }
   }

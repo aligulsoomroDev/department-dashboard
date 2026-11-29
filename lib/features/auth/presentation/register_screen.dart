@@ -72,39 +72,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
 
       if (success && mounted) {
-        final state = ref.read(authControllerProvider);
-        if (state.isEmailVerificationRequired) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Account registered! Please enter the verification code sent to your email.',
-              ),
-              backgroundColor: AppColors.primaryNavy,
-              duration: Duration(seconds: 4),
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Account created successfully! Please sign in with your credentials.',
             ),
-          );
-          context.go('/verify-otp?email=${Uri.encodeComponent(email)}');
-        } else if (state.profile != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Account created as ${_selectedRole.toUpperCase()}! Welcome aboard.'),
-              backgroundColor: AppColors.success,
-              duration: const Duration(seconds: 3),
-            ),
-          );
-          context.go('/dashboard');
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Account created! Please sign in with your credentials.',
-              ),
-              backgroundColor: AppColors.success,
-              duration: Duration(seconds: 3),
-            ),
-          );
-          context.go('/login');
-        }
+            backgroundColor: AppColors.success,
+            duration: Duration(seconds: 3),
+          ),
+        );
+        context.go('/login');
       }
     }
   }

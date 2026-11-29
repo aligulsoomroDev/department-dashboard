@@ -65,7 +65,7 @@ class ResourcesController extends StateNotifier<ResourcesState> {
   Future<bool> uploadResource({
     required String title,
     required String? description,
-    required String subjectId,
+    required String subjectNameOrId,
     required String department,
     required int semester,
     required Uint8List fileBytes,
@@ -96,7 +96,7 @@ class ResourcesController extends StateNotifier<ResourcesState> {
       await _repository.uploadResource(
         title: title,
         description: description,
-        subjectId: subjectId,
+        subjectNameOrId: subjectNameOrId,
         department: department,
         semester: semester,
         fileBytes: fileBytes,
@@ -180,5 +180,9 @@ class ResourcesController extends StateNotifier<ResourcesState> {
       );
       return null;
     }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchSubjects() async {
+    return await _repository.fetchSubjects();
   }
 }

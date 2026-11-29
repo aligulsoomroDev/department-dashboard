@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
@@ -14,14 +16,19 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/announcements/presentation/announcements_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authControllerProvider);
   final authRepo = ref.watch(authRepositoryProvider);
-  final isLoggedIn = authRepo.currentUser != null && authState.profile != null;
-  final role = authState.profile?.role ?? 'student';
+  final routerNotifier = RouterNotifier(ref);
+  final initialAuthState = ref.read(authControllerProvider);
+  final initialLoggedIn = authRepo.currentUser != null && initialAuthState.profile != null;
 
   return GoRouter(
-    initialLocation: isLoggedIn ? '/dashboard' : '/login',
+    initialLocation: initialLoggedIn ? '/dashboard' : '/onboarding',
+    refreshListenable: routerNotifier,
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
@@ -60,16 +67,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     redirect: (context, state) {
+      final authState = ref.read(authControllerProvider);
+      final isLoggedIn = authRepo.currentUser != null && authState.profile != null;
+      final role = authState.profile?.role ?? 'student';
+
       const publicRoutes = [
+        '/onboarding',
         '/login',
         '/register',
         '/forgot-password',
-        '/verify-otp',
       ];
       final isPublicRoute = publicRoutes.contains(state.matchedLocation);
 
       if (!isLoggedIn && !isPublicRoute) {
-        return '/login';
+        return '/onboarding';
       }
 
       if (isLoggedIn && isPublicRoute) {
@@ -84,3 +95,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
   );
 });
+
+class RouterNotifier extends ChangeNotifier {
+  final Ref _ref;
+
+  RouterNotifier(this._ref) {
+    _ref.listen(authControllerProvider, (_, __) => notifyListeners());
+  }
+}
