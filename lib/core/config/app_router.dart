@@ -11,7 +11,11 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/otp_verification_screen.dart';
 import '../../features/auth/presentation/user_management_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/profiles/presentation/profile_screen.dart';
 import '../../features/resources/presentation/resources_screen.dart';
+import '../../features/community/presentation/community_feed_screen.dart';
+import '../../features/mentorship/presentation/mentorship_screen.dart';
+import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/announcements/presentation/announcements_screen.dart';
 
@@ -48,6 +52,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/dashboard',
         builder: (context, state) => const DashboardScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/community',
+        builder: (context, state) => const CommunityFeedScreen(),
+      ),
+      GoRoute(
+        path: '/mentorship',
+        builder: (context, state) => const MentorshipScreen(),
+      ),
+      GoRoute(
+        path: '/projects',
+        builder: (context, state) => const ProjectsScreen(),
       ),
       GoRoute(
         path: '/resources',

@@ -163,17 +163,48 @@ class AnnouncementsScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 children: [
+                                  CircleAvatar(
+                                    radius: 20,
+                                    backgroundColor: AppColors.secondaryTeal,
+                                    backgroundImage: item.authorImage != null
+                                        ? NetworkImage(item.authorImage!)
+                                        : null,
+                                    child: item.authorImage == null
+                                        ? Text(
+                                            item.authorName.isNotEmpty
+                                                ? item.authorName[0].toUpperCase()
+                                                : 'U',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 12),
                                   Expanded(
-                                    child: Text(
-                                      item.title,
-                                      style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.primaryNavy,
-                                      ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.authorName,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                        Text(
+                                          item.authorRole.toUpperCase(),
+                                          style: const TextStyle(
+                                            color: AppColors.secondaryTeal,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   Chip(
@@ -188,6 +219,15 @@ class AnnouncementsScreen extends ConsumerWidget {
                                     backgroundColor: AppColors.secondaryTeal,
                                   ),
                                 ],
+                              ),
+                              const SizedBox(height: 14),
+                              Text(
+                                item.title,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primaryNavy,
+                                ),
                               ),
                               const SizedBox(height: 10),
                               Text(

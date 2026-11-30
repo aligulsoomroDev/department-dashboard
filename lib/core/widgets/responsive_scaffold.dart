@@ -24,6 +24,25 @@ class ResponsiveScaffold extends ConsumerWidget {
     final profile = authState.profile;
     final isDesktop = MediaQuery.of(context).size.width > 800;
 
+    final location = GoRouterState.of(context).matchedLocation;
+    final isRootTab = location == '/dashboard' ||
+        location == '/community' ||
+        location == '/announcements' ||
+        location == '/resources';
+
+    Widget? leadingBackButton = !isRootTab
+        ? IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/dashboard');
+              }
+            },
+          )
+        : null;
+
     if (isDesktop) {
       return Scaffold(
         body: Column(
@@ -84,6 +103,12 @@ class ResponsiveScaffold extends ConsumerWidget {
                         ),
                         _buildSidebarItem(
                           context,
+                          icon: Icons.forum,
+                          label: 'Community',
+                          route: '/community',
+                        ),
+                        _buildSidebarItem(
+                          context,
                           icon: Icons.announcement,
                           label: 'Announcements',
                           route: '/announcements',
@@ -110,15 +135,20 @@ class ResponsiveScaffold extends ConsumerWidget {
                               children: [
                                 CircleAvatar(
                                   backgroundColor: AppColors.secondaryTeal,
-                                  child: Text(
-                                    profile.fullName.isNotEmpty
-                                        ? profile.fullName[0].toUpperCase()
-                                        : 'U',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                  backgroundImage: profile.profileImage != null
+                                      ? NetworkImage(profile.profileImage!)
+                                      : null,
+                                  child: profile.profileImage == null
+                                      ? Text(
+                                          profile.fullName.isNotEmpty
+                                              ? profile.fullName[0].toUpperCase()
+                                              : 'U',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        )
+                                      : null,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -171,6 +201,7 @@ class ResponsiveScaffold extends ConsumerWidget {
                     child: Scaffold(
                       appBar: AppBar(
                         title: Text(title),
+                        leading: leadingBackButton,
                         automaticallyImplyLeading: false,
                       ),
                       body: body,
@@ -188,6 +219,7 @@ class ResponsiveScaffold extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
+        leading: leadingBackButton,
         actions: [
           Stack(
             children: [
@@ -243,6 +275,7 @@ class ResponsiveScaffold extends ConsumerWidget {
             icon: Icon(Icons.dashboard),
             label: 'Dashboard',
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.forum), label: 'Community'),
           BottomNavigationBarItem(
             icon: Icon(Icons.announcement),
             label: 'Announcements',
@@ -299,8 +332,9 @@ class ResponsiveScaffold extends ConsumerWidget {
 
   int _getSelectedIndex(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-    if (location == '/announcements') return 1;
-    if (location == '/resources') return 2;
+    if (location == '/community') return 1;
+    if (location == '/announcements') return 2;
+    if (location == '/resources') return 3;
     return 0; // Dashboard
   }
 
@@ -310,9 +344,12 @@ class ResponsiveScaffold extends ConsumerWidget {
         context.go('/dashboard');
         break;
       case 1:
-        context.go('/announcements');
+        context.go('/community');
         break;
       case 2:
+        context.go('/announcements');
+        break;
+      case 3:
         context.go('/resources');
         break;
     }

@@ -16,7 +16,7 @@ class AnnouncementRepository {
   Future<List<AnnouncementModel>> fetchAnnouncements() async {
     final response = await _client
         .from('announcements')
-        .select()
+        .select('*, profiles:author_id(full_name, role, profile_image)')
         .order('published_at', ascending: false);
 
     return (response as List)
